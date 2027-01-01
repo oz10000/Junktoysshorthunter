@@ -1,0 +1,67 @@
+name: Scanner Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      exchange:
+        description: "Exchange (auto|binance|bybit|okx)"
+        required: false
+        default: "auto"
+      symbols:
+        description: "Filtrar símbolos (csv, vacío=todos)"
+        required: false
+        default: ""
+  schedule:
+    # Cada 15 minutos (alineado a los timeframes del scanner)
+    - cron: "*/15 * * * *"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify config
+        run: |
+          if [ ! -f scanner_config.yaml ]; then
+            echo "ERROR: scanner_config.yaml no encontrado"
+            exit 1
+          fi
+          echo "Config OK"
+
+      - name: Run scanner
+        env:
+          EXCHANGE: ${{ inputs.exchange || 'auto' }}
+          SYMBOLS: ${{ inputs.symbols || '' }}
+        run: |
+          python run_scanner.py --config scanner_config.yaml --exchange "$EXCHANGE" ${SYMBOLS:+--symbols "$SYMBOLS"}
+
+      - name: Upload signals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signals-${{ github.run_id }}
+          path: signals/
+          retention-days: 30
+
+      - name: Show latest signals
+        if: always()
+        run: |
+          echo "=== Últimas señales ==="
+          ls -la signals/ || true
+          LATEST=$(ls -t signals/signals_*.json 2>/dev/null | head -1 || true)
+          if [ -n "$LATEST" ]; then
+            echo "Archivo: $LATEST"
+            python -c "import json; d=json.load(open('$LATEST')); print(f'n_signals={d[\"n_signals\"]} n_assets={d[\"n_assets_scanned\"]}'); [print(f'  {s[\"symbol\"]} {s[\"timeframe\"]} {s[\"direction\"]} score={s[\"score\"]}') for s in d.get('signals',[])]"
+          fi
