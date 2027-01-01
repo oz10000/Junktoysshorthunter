@@ -1,0 +1,10 @@
+meta:
+  version: '2.0'
+  generated_at: '2027-01-01T14:03:01.908384+00:00'
+  source: scanner_lab_v2
+  days: 36
+global:
+  min_pf_oos: 1.2
+  max_positions: 5
+  top_k_per_day: 5
+assets: {}
