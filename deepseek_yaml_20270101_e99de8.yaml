@@ -1,0 +1,54 @@
+name: Scanner Lab V2 — Mathematical Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbols:
+        description: "Símbolos csv"
+        required: false
+        default: "BTC,ETH,SOL,XRP,DOGE"
+      timeframes:
+        description: "Timeframes csv"
+        required: false
+        default: "4h,1h,30m"
+      days:
+        description: "Días de histórico"
+        required: false
+        default: "365"
+      exchange:
+        description: "Exchange (auto|binance|bybit|okx)"
+        required: false
+        default: "auto"
+
+jobs:
+  lab-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run Scanner Lab V2
+        env:
+          SYMBOLS: ${{ inputs.symbols }}
+          TIMEFRAMES: ${{ inputs.timeframes }}
+          DAYS: ${{ inputs.days }}
+          EXCHANGE: ${{ inputs.exchange }}
+        run: |
+          python scanner_lab_v2.py \
+            --symbols "$SYMBOLS" \
+            --timeframes "$TIMEFRAMES" \
+            --days "$DAYS" \
+            --exchange "$EXCHANGE" \
+            --output-dir results/scanner_lab_v2
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-lab-v2-${{ github.run_id }}
+          path: results/scanner_lab_v2/
+          retention-days: 30
