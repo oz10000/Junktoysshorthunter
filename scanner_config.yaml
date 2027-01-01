@@ -1,10 +1,201 @@
 meta:
   version: '2.0'
-  generated_at: '2027-01-01T14:03:01.908384+00:00'
+  generated_at: '2027-01-01T16:38:39.835505+00:00'
   source: scanner_lab_v2
-  days: 36
+  days: 300
+  consolidated_from_batches:
+    - '20270101_161823'   # FET/RENDER/TAO (RENDER+TAO excluidos por bug)
+    - '20270101_162723'   # PENDLE/TIA/FIL
+    - '20270101_163215'   # SEI/NEAR/ATOM (SEI excluido por bug)
+    - '20270101_163324'   # ARB/OP/SUI
+    - '20270101_163503'   # BTC/ETH/SOL
+    - '20270101_163626'   # PEPE/BONK/ENA
+    - '20270101_163839'   # ADA/LINK/AVAX
+  criteria:
+    require_days_used_min: 30
+    require_evidence_state_in: [SOLIDO, PROMETEDOR]
+    exclude_rechazado_approved_bug: true
+  notes:
+    - 'Excluidos por bug lab (RECHAZADO con approved:true): RENDER 4h, TAO 4h, SEI 4h'
+    - 'Portfolio_report con n_selected>1 solo cuenta 1 activo -> ignorar para basket'
+    - 'Activos 1m con days_used=3 en version completa abajo (comentada)'
+
 global:
   min_pf_oos: 1.2
   max_positions: 5
   top_k_per_day: 5
-assets: {}
+
+assets:
+  # ============ BASKET RECOMENDADO: 7 activos 4h (days_used >= 300) ============
+  BONK:
+    enabled: true
+    timeframe: 4h
+    threshold: 20.0
+    direction: SHORT
+    validation:
+      n_trades: 36
+      pf_oos: 2.236
+      wr_oos: 47.22
+      exp_oos: 5.675
+      dd_oos: 0.422
+      pbo: 0.029
+      dsr: 1.0
+      wfe: 3.455
+      wfo_consistency: MEDIUM
+      mc_pf_p05: 1.26
+      bootstrap_exp_p05: 1.371
+      evidence_state: SOLIDO
+      approved: true
+      reason: evidence_SOLIDO
+  FET:
+    enabled: true
+    timeframe: 4h
+    threshold: 20.0
+    direction: SHORT
+    validation:
+      n_trades: 39
+      pf_oos: 2.092
+      wr_oos: 43.59
+      exp_oos: 5.125
+      dd_oos: 0.649
+      pbo: 0.114
+      dsr: 1.0
+      wfe: 2.449
+      wfo_consistency: MEDIUM
+      mc_pf_p05: 1.155
+      bootstrap_exp_p05: 0.808
+      evidence_state: SOLIDO
+      approved: true
+      reason: evidence_SOLIDO
+  TIA:
+    enabled: true
+    timeframe: 4h
+    threshold: 20.0
+    direction: SHORT
+    validation:
+      n_trades: 40
+      pf_oos: 1.384
+      wr_oos: 32.5
+      exp_oos: 2.302
+      dd_oos: 0.679
+      pbo: 0.486
+      dsr: 1.0
+      wfe: 1.288
+      wfo_consistency: MEDIUM
+      mc_pf_p05: 0.758
+      bootstrap_exp_p05: -2.026
+      evidence_state: PROMETEDOR
+      approved: true
+      reason: evidence_PROMETEDOR
+  FIL:
+    enabled: true
+    timeframe: 4h
+    threshold: 20.0
+    direction: SHORT
+    validation:
+      n_trades: 79
+      pf_oos: 1.235
+      wr_oos: 31.65
+      exp_oos: 1.318
+      dd_oos: 0.91
+      pbo: 0.914
+      dsr: 1.0
+      wfe: 1.114
+      wfo_consistency: MEDIUM
+      mc_pf_p05: 0.761
+      bootstrap_exp_p05: -1.694
+      evidence_state: PROMETEDOR
+      approved: true
+      reason: evidence_PROMETEDOR
+  ATOM:
+    enabled: true
+    timeframe: 4h
+    threshold: 20.0
+    direction: SHORT
+    validation:
+      n_trades: 115
+      pf_oos: 1.314
+      wr_oos: 35.65
+      exp_oos: 1.406
+      dd_oos: 1.038
+      pbo: 0.086
+      dsr: 1.0
+      wfe: 1.85
+      wfo_consistency: MEDIUM
+      mc_pf_p05: 0.924
+      bootstrap_exp_p05: -0.335
+      evidence_state: PROMETEDOR
+      approved: true
+      reason: evidence_PROMETEDOR
+  OP:
+    enabled: true
+    timeframe: 4h
+    threshold: 20.0
+    direction: SHORT
+    validation:
+      n_trades: 67
+      pf_oos: 1.515
+      wr_oos: 37.31
+      exp_oos: 2.903
+      dd_oos: 0.687
+      pbo: 0.229
+      dsr: 1.0
+      wfe: 2.238
+      wfo_consistency: MEDIUM
+      mc_pf_p05: 0.961
+      bootstrap_exp_p05: -0.248
+      evidence_state: PROMETEDOR
+      approved: true
+      reason: evidence_PROMETEDOR
+  SUI:
+    enabled: true
+    timeframe: 4h
+    threshold: 20.0
+    direction: SHORT
+    validation:
+      n_trades: 61
+      pf_oos: 1.616
+      wr_oos: 36.07
+      exp_oos: 2.595
+      dd_oos: 0.595
+      pbo: 0.543
+      dsr: 1.0
+      wfe: 2.536
+      wfo_consistency: MEDIUM
+      mc_pf_p05: 1.003
+      bootstrap_exp_p05: -0.023
+      evidence_state: PROMETEDOR
+      approved: true
+      reason: evidence_PROMETEDOR
+
+# ============ ALTERNATIVO: activos 1m/3m (days_used < 30) ============
+# Descomentar SOLO si querés probar el scanner con muestra chica.
+# Advertencia: n_trades_oos 38-107, days_used 3-7 -> PF OOS no confiable.
+#
+#  PEPE:
+#    enabled: true
+#    timeframe: 1m
+#    threshold: 20.0
+#    direction: SHORT
+#    validation: {n_trades: 49, pf_oos: 2.174, wr_oos: 40.82, exp_oos: 0.15, dd_oos: 0.012, pbo: 0.429, dsr: 1.0, wfe: 2.604, wfo_consistency: MEDIUM, mc_pf_p05: 1.169, bootstrap_exp_p05: 0.025, evidence_state: SOLIDO, approved: true, reason: evidence_SOLIDO}
+#  PENDLE:
+#    enabled: true
+#    timeframe: 1m
+#    validation: {n_trades: 107, pf_oos: 1.472, wr_oos: 35.51, exp_oos: 0.045, dd_oos: 0.015, pbo: 0.286, dsr: 1.0, wfe: 1.536, wfo_consistency: MEDIUM, mc_pf_p05: 0.97, bootstrap_exp_p05: -0.003, evidence_state: PROMETEDOR, approved: true, reason: evidence_PROMETEDOR}
+#  BTC:
+#    enabled: true
+#    timeframe: 1m
+#    validation: {n_trades: 38, pf_oos: 1.508, wr_oos: 36.84, exp_oos: 0.07, dd_oos: 0.011, pbo: 0.086, dsr: 1.0, wfe: 2.54, wfo_consistency: MEDIUM, mc_pf_p05: 0.758, bootstrap_exp_p05: -0.05, evidence_state: PROMETEDOR, approved: true, reason: evidence_PROMETEDOR}
+#  LINK:
+#    enabled: true
+#    timeframe: 1m
+#    validation: {n_trades: 66, pf_oos: 1.255, wr_oos: 28.79, exp_oos: 0.034, dd_oos: 0.028, pbo: 0.714, dsr: 1.0, wfe: 1.499, wfo_consistency: MEDIUM, mc_pf_p05: 0.726, bootstrap_exp_p05: -0.039, evidence_state: PROMETEDOR, approved: true, reason: evidence_PROMETEDOR}
+#  ARB:
+#    enabled: true
+#    timeframe: 3m
+#    validation: {n_trades: 90, pf_oos: 1.386, wr_oos: 35.56, exp_oos: 0.158, dd_oos: 0.066, pbo: 0.314, dsr: 1.0, wfe: 1.272, wfo_consistency: MEDIUM, mc_pf_p05: 0.948, bootstrap_exp_p05: -0.025, evidence_state: PROMETEDOR, approved: true, reason: evidence_PROMETEDOR}
+#
+# ============ EXCLUIDOS (BUG DEL LAB) - NO ACTIVAR ============
+#  RENDER (4h): evidence_state=RECHAZADO pero approved=true | n_oos=26, bs=-2.662
+#  TAO    (4h): evidence_state=RECHAZADO pero approved=true | n_oos=6,  pbo=1.0, wfe=0.0
+#  SEI    (4h): evidence_state=RECHAZADO pero approved=true | n_oos=15, pbo=1.0, wfe=0.627
